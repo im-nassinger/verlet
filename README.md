@@ -2,7 +2,7 @@
 
 A small 2D physics engine based on Verlet integration, written in plain TypeScript with no dependencies.
 
-You build everything from three parts: **points**, **sticks** and **circles**. Combine them to get cloth, ropes, bridges, ragdolls and soft bodies.
+You build everything from three parts: **points**, **sticks** and **circles**. Combine them to get cloth, ropes, ragdolls, soft bodies and pendulums.
 
 [Live demo](https://nassinger.com/#lab) | [npm](https://www.npmjs.com/package/@nassinger/verlet)
 
@@ -42,25 +42,42 @@ frame();
 
 ## Built-in shapes
 
-```ts
-import { cloth, rope, box, ragdoll } from '@nassinger/verlet';
+Each helper adds its points and sticks to the world and returns them as `{ points, sticks }`, so you can draw or change them later.
 
-cloth(world, { x: 20, y: 20, cols: 22, rows: 14, spacing: 20, pinEvery: 3, tearAt: 3.4 });
-rope(world, { x: 300, y: 10, segments: 12, length: 20 });
+```ts
+import { cloth, rope, box, softBody, ragdoll } from '@nassinger/verlet';
+
+cloth(world, { x: 20, y: 20, columns: 22, rows: 14, spacing: 20, pinEvery: 3, tearRatio: 3.5 });
+rope(world, { x: 300, y: 10, segments: 12, segmentLength: 20, endRadius: 14 });
 box(world, { x: 500, y: 100, size: 60 });
-ragdoll(world, { x: 200, y: 100, scale: 1 });
+softBody(world, { x: 200, y: 100, radius: 40, segments: 18 });
+ragdoll(world, { x: 600, y: 50, scale: 1 });
 ```
 
 ## API
 
+### World
+
 | Call | What it does |
 | --- | --- |
-| `new World(options)` | Creates a world with gravity, iteration count, bounds and friction. |
-| `world.addPoint(x, y, { pinned?, radius?, mass? })` | Adds a point. A point with a radius also collides as a circle. |
-| `world.addStick(a, b, { length?, stiffness?, tearAt? })` | Keeps two points at a fixed distance. `tearAt` breaks it when stretched past that ratio. |
-| `world.step(dt)` | Advances the simulation by `dt` seconds. |
-| `world.nearest(x, y, maxDist)` | Finds the closest point, for dragging with the mouse or a finger. |
-| `world.points`, `world.sticks` | Plain arrays you can read to draw the scene. |
+| `new World({ gravity, iterations, damping, bounce, groundFriction, bounds })` | All options are optional. Defaults: gravity `{ x: 0, y: 900 }`, 8 iterations, damping 0.01, bounce 0.3, ground friction 0.2, no bounds. |
+| `world.addPoint(x, y, { pinned, radius, mass })` | Adds a point. A point with a radius also collides as a circle. |
+| `world.addStick(start, end, { length, stiffness, tearRatio })` | Keeps two points at a fixed distance (by default, the distance they have now). A stick breaks when stretched past `length * tearRatio`. |
+| `world.step(deltaSeconds)` | Advances the simulation. Use a fixed step such as `1 / 60`. |
+| `world.nearest(x, y, maxDistance)` | The closest point, for grabbing with a mouse or a finger. |
+| `world.removePoint(point)`, `world.clear()` | Removes one point (and its sticks) or everything. |
+| `world.points`, `world.sticks` | Plain arrays to read when you draw. Broken sticks are removed from `world.sticks`. |
+
+### Point
+
+| Call | What it does |
+| --- | --- |
+| `point.x`, `point.y`, `point.radius`, `point.pinned` | Read or change any time. A pinned point never moves on its own. |
+| `point.velocityX`, `point.velocityY` | Movement during the last step. |
+| `point.applyForce(x, y)` | Pushes the point during the next step, scaled by its mass. |
+| `point.accelerate(x, y)` | Same, ignoring mass (like wind or gravity). |
+| `point.dragTo(x, y)` | Moves it and keeps the movement as speed, so it flies off when you let go. |
+| `point.teleport(x, y)` | Moves it with no speed. |
 
 ## How it works
 
@@ -71,9 +88,14 @@ ragdoll(world, { x: 200, y: 100, scale: 1 });
 
 The whole idea fits in a few dozen lines, which makes it a good engine to read and learn from.
 
-## Demos
+## Demo
 
-The `demo/` folder has the pages used on the portfolio lab: cloth (tearable, with wind), rope bridge, ragdoll, soft bodies and a double pendulum.
+The `demo/` folder has a page with five scenes: cloth (tearable, with wind), ropes, ragdolls, soft bodies and a double pendulum. Everything can be dragged.
+
+```sh
+npm install
+npm run demo
+```
 
 ## License
 

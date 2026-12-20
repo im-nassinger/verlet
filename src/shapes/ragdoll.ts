@@ -8,22 +8,23 @@ export type RagdollOptions = {
 };
 
 // A stick figure: head, neck, hips, elbows, hands, knees and feet.
-// The head is the only circle; the rest is joints and bones.
+// Every joint is a small circle, so ragdolls bump into each other.
 export function ragdoll(world: World, options: RagdollOptions): Shape {
     const scale = options.scale ?? 1;
     const { x, y } = options;
+    const jointRadius = 3 * scale;
 
     const head = world.addPoint(x, y, { radius: 12 * scale });
-    const neck = world.addPoint(x, y + 22 * scale);
-    const hips = world.addPoint(x, y + 70 * scale);
-    const leftElbow = world.addPoint(x - 22 * scale, y + 42 * scale);
-    const leftHand = world.addPoint(x - 34 * scale, y + 66 * scale);
-    const rightElbow = world.addPoint(x + 22 * scale, y + 42 * scale);
-    const rightHand = world.addPoint(x + 34 * scale, y + 66 * scale);
-    const leftKnee = world.addPoint(x - 12 * scale, y + 100 * scale);
-    const leftFoot = world.addPoint(x - 16 * scale, y + 130 * scale);
-    const rightKnee = world.addPoint(x + 12 * scale, y + 100 * scale);
-    const rightFoot = world.addPoint(x + 16 * scale, y + 130 * scale);
+    const neck = world.addPoint(x, y + 22 * scale, { radius: jointRadius });
+    const hips = world.addPoint(x, y + 70 * scale, { radius: jointRadius });
+    const leftElbow = world.addPoint(x - 22 * scale, y + 42 * scale, { radius: jointRadius });
+    const leftHand = world.addPoint(x - 34 * scale, y + 66 * scale, { radius: jointRadius });
+    const rightElbow = world.addPoint(x + 22 * scale, y + 42 * scale, { radius: jointRadius });
+    const rightHand = world.addPoint(x + 34 * scale, y + 66 * scale, { radius: jointRadius });
+    const leftKnee = world.addPoint(x - 12 * scale, y + 100 * scale, { radius: jointRadius });
+    const leftFoot = world.addPoint(x - 16 * scale, y + 130 * scale, { radius: jointRadius });
+    const rightKnee = world.addPoint(x + 12 * scale, y + 100 * scale, { radius: jointRadius });
+    const rightFoot = world.addPoint(x + 16 * scale, y + 130 * scale, { radius: jointRadius });
 
     const points = [head, neck, hips, leftElbow, leftHand, rightElbow, rightHand, leftKnee, leftFoot, rightKnee, rightFoot];
 
@@ -40,10 +41,12 @@ export function ragdoll(world: World, options: RagdollOptions): Shape {
         world.addStick(rightKnee, rightFoot),
     ];
 
-    // Soft braces stop the joints from bending all the way back on themselves.
-    const braceOptions = { stiffness: 0.02 };
+    // The spine brace is stiff so the torso stays straight. The soft ones only
+    // stop knees and hips from folding all the way back on themselves.
+    const braceOptions = { stiffness: 0.1 };
     sticks.push(
-        world.addStick(head, hips, braceOptions),
+        world.addStick(head, hips, { stiffness: 0.4 }),
+        world.addStick(leftElbow, rightElbow, braceOptions),
         world.addStick(leftKnee, rightKnee, braceOptions),
         world.addStick(hips, leftFoot, braceOptions),
         world.addStick(hips, rightFoot, braceOptions),
