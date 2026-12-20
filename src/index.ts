@@ -1,3 +1,18 @@
-// Tiny 2D Verlet physics: points, sticks and circles. Cloth, ropes, ragdolls and soft bodies.
-// Not implemented yet. See README.md for the planned API.
-export {};
+export { World } from './World.ts';
+export type { WorldOptions, Bounds } from './World.ts';
+export { Point } from './Point.ts';
+export type { PointOptions } from './Point.ts';
+export { Stick } from './Stick.ts';
+export type { StickOptions } from './Stick.ts';
+export { SpatialGrid } from './SpatialGrid.ts';
+export type { Shape } from './shapes/Shape.ts';
+export { cloth } from './shapes/cloth.ts';
+export type { ClothOptions } from './shapes/cloth.ts';
+export { rope } from './shapes/rope.ts';
+export type { RopeOptions } from './shapes/rope.ts';
+export { box } from './shapes/box.ts';
+export type { BoxOptions } from './shapes/box.ts';
+export { softBody } from './shapes/softBody.ts';
+export type { SoftBodyOptions } from './shapes/softBody.ts';
+export { ragdoll } from './shapes/ragdoll.ts';
+export type { RagdollOptions } from './shapes/ragdoll.ts';
