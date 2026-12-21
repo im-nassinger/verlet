@@ -16,3 +16,5 @@ export { softBody } from './shapes/softBody.ts';
 export type { SoftBodyOptions } from './shapes/softBody.ts';
 export { ragdoll } from './shapes/ragdoll.ts';
 export type { RagdollOptions } from './shapes/ragdoll.ts';
+export { bridge } from './shapes/bridge.ts';
+export type { BridgeOptions } from './shapes/bridge.ts';

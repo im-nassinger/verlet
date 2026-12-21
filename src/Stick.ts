@@ -22,6 +22,13 @@ export class Stick {
         this.tearRatio = options.tearRatio ?? Infinity;
     }
 
+    // How far the stick is pulled past its rest length: 1 at rest, 2 at twice as long.
+    get strain() {
+        const currentLength = Math.hypot(this.end.x - this.start.x, this.end.y - this.start.y);
+
+        return currentLength / this.length;
+    }
+
     satisfy() {
         if (this.broken) return;
 

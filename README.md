@@ -45,13 +45,14 @@ frame();
 Each helper adds its points and sticks to the world and returns them as `{ points, sticks }`, so you can draw or change them later.
 
 ```ts
-import { cloth, rope, box, softBody, ragdoll } from '@nassinger/verlet';
+import { cloth, rope, bridge, box, softBody, ragdoll } from '@nassinger/verlet';
 
 cloth(world, { x: 20, y: 20, columns: 22, rows: 14, spacing: 20, pinEvery: 3, tearRatio: 3.5 });
 rope(world, { x: 300, y: 10, segments: 12, segmentLength: 20, endRadius: 14 });
 box(world, { x: 500, y: 100, size: 60 });
 softBody(world, { x: 200, y: 100, radius: 40, segments: 18 });
 ragdoll(world, { x: 600, y: 50, scale: 1 });
+bridge(world, { startX: 20, startY: 300, endX: 780, endY: 300, links: 24, sag: 0.1 }); // pinned at both ends, things land on it
 ```
 
 ## API
@@ -63,9 +64,10 @@ ragdoll(world, { x: 600, y: 50, scale: 1 });
 | `new World({ gravity, iterations, damping, bounce, groundFriction, bounds })` | All options are optional. Defaults: gravity `{ x: 0, y: 900 }`, 8 iterations, damping 0.01, bounce 0.3, ground friction 0.2, no bounds. |
 | `world.addPoint(x, y, { pinned, radius, mass })` | Adds a point. A point with a radius also collides as a circle. |
 | `world.addStick(start, end, { length, stiffness, tearRatio })` | Keeps two points at a fixed distance (by default, the distance they have now). A stick breaks when stretched past `length * tearRatio`. |
-| `world.step(deltaSeconds)` | Advances the simulation. Use a fixed step such as `1 / 60`. |
+| `world.step(deltaSeconds)` | Advances the simulation. Use a fixed step such as `1 / 60`. Returns the sticks that tore during the step, for effects like sparks. |
 | `world.nearest(x, y, maxDistance)` | The closest point, for grabbing with a mouse or a finger. |
-| `world.removePoint(point)`, `world.clear()` | Removes one point (and its sticks) or everything. |
+| `world.removePoint(point)`, `world.removeShape(shape)`, `world.clear()` | Removes one point (and its sticks), a whole shape, or everything. |
+| `stick.strain` | Current length over rest length: 1 at rest, higher when stretched. Handy for coloring cloth by tension. |
 | `world.points`, `world.sticks` | Plain arrays to read when you draw. Broken sticks are removed from `world.sticks`. |
 
 ### Point

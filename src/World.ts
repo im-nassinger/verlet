@@ -65,6 +65,7 @@ export class World {
     }
 
     // Verlet is only stable with a steady time step, so call this with a fixed value such as 1 / 60.
+    // Returns the sticks that tore during this step, for effects like sparks.
     step(deltaSeconds: number) {
         for (const point of this.points) {
             point.accelerate(this.gravity.x, this.gravity.y);
@@ -80,7 +81,21 @@ export class World {
             this.keepInBounds();
         }
 
+        const tornSticks = this.sticks.filter(stick => stick.broken);
         this.sticks = this.sticks.filter(stick => !stick.broken);
+
+        return tornSticks;
+    }
+
+    // Removes every point of a shape, and the sticks attached to them.
+    removeShape(shape: { points: Point[] }) {
+        const removed = new Set(shape.points);
+
+        for (let index = this.points.length - 1; index >= 0; index--) {
+            if (removed.has(this.points[index])) this.points.splice(index, 1);
+        }
+
+        this.sticks = this.sticks.filter(stick => !removed.has(stick.start) && !removed.has(stick.end));
     }
 
     nearest(x: number, y: number, maxDistance = Infinity) {
