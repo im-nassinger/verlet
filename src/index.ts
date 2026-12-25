@@ -3,6 +3,7 @@ export type { WorldOptions, Bounds } from './World.ts';
 export { Point } from './Point.ts';
 export type { PointOptions } from './Point.ts';
 export { Stick } from './Stick.ts';
+export { AreaConstraint } from './AreaConstraint.ts';
 export type { StickOptions } from './Stick.ts';
 export { SpatialGrid } from './SpatialGrid.ts';
 export type { Shape } from './shapes/Shape.ts';

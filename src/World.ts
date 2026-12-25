@@ -1,3 +1,5 @@
+import type { AreaConstraint } from './AreaConstraint.ts';
+import { collideRings } from './collideRings.ts';
 import { Point } from './Point.ts';
 import type { PointOptions } from './Point.ts';
 import { SpatialGrid } from './SpatialGrid.ts';
@@ -21,6 +23,7 @@ export type WorldOptions = {
 export class World {
     readonly points: Point[] = [];
     sticks: Stick[] = [];
+    areaConstraints: AreaConstraint[] = [];
     gravity: { x: number; y: number };
     iterations: number;
     damping: number;
@@ -51,17 +54,25 @@ export class World {
         return stick;
     }
 
+    addAreaConstraint(constraint: AreaConstraint) {
+        this.areaConstraints.push(constraint);
+
+        return constraint;
+    }
+
     removePoint(point: Point) {
         const index = this.points.indexOf(point);
         if (index === -1) return;
 
         this.points.splice(index, 1);
         this.sticks = this.sticks.filter(stick => stick.start !== point && stick.end !== point);
+        this.areaConstraints = this.areaConstraints.filter(constraint => !constraint.points.includes(point));
     }
 
     clear() {
         this.points.length = 0;
         this.sticks.length = 0;
+        this.areaConstraints.length = 0;
     }
 
     // Verlet is only stable with a steady time step, so call this with a fixed value such as 1 / 60.
@@ -77,7 +88,12 @@ export class World {
                 stick.satisfy();
             }
 
+            for (const constraint of this.areaConstraints) {
+                constraint.satisfy();
+            }
+
             this.collideCircles();
+            collideRings(this.areaConstraints.map(constraint => constraint.points));
             this.keepInBounds();
         }
 
@@ -96,6 +112,7 @@ export class World {
         }
 
         this.sticks = this.sticks.filter(stick => !removed.has(stick.start) && !removed.has(stick.end));
+        this.areaConstraints = this.areaConstraints.filter(constraint => !constraint.points.some(point => removed.has(point)));
     }
 
     nearest(x: number, y: number, maxDistance = Infinity) {
